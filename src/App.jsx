@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import accessoriesImage from './assets/coleccion-accesorios.png'
+import Store from './Store.jsx'
 import './App.css'
 
 function App() {
@@ -68,6 +69,8 @@ function App() {
         </div>
         <div className="collection-footer"><p>Piezas hechas para acompañarte con color y personalidad.</p><a className="text-link" href="#contacto">Ver toda la colección <span aria-hidden="true">·</span></a></div>
       </section>
+
+      <Store />
 
       <section className="values" aria-label="Valores de Artesanías ALEMAR">
         <p><span>01</span> Materiales con carácter</p>
