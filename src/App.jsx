@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import accessoriesImage from './assets/coleccion-accesorios.png'
+import Store from './Store.jsx'
 import './App.css'
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [cartTarget, setCartTarget] = useState(null)
   const closeMenu = () => setMenuOpen(false)
 
   return (
@@ -21,7 +23,10 @@ function App() {
           <a href="#historia" onClick={closeMenu}>Nuestra historia</a>
           <a href="#contacto" onClick={closeMenu}>Contacto</a>
         </nav>
-        <a className="header-cta" href="#coleccion">Ver piezas</a>
+        <div className="header-actions">
+          <div ref={setCartTarget} />
+          <a className="header-cta" href="#coleccion">Ver piezas</a>
+        </div>
       </header>
 
       <section className="hero-section" id="inicio">
@@ -35,11 +40,12 @@ function App() {
           </div>
         </div>
 
-        <div className="hero-art" aria-label="Composición decorativa inspirada en artesanía tejida" role="img">
-          <div className="sun"></div>
-          <div className="arch arch--back"></div>
-          <div className="woven-bowl"><div className="bowl-rim"></div><div className="bowl-body"></div><div className="bowl-shadow"></div></div>
-          <div className="vase"><span className="vase-neck"></span><span className="vase-body"></span><i className="stem stem--one"></i><i className="stem stem--two"></i><i className="leaf leaf--one"></i><i className="leaf leaf--two"></i></div>
+        <div className="hero-art">
+          <img
+            className="hero-photo"
+            src={`${import.meta.env.BASE_URL}images/collar-afro.webp`}
+            alt="Collar afro artesanal"
+          />
           <p className="art-caption">Diseñado para acompañar<br />los días cotidianos</p>
         </div>
       </section>
@@ -68,6 +74,8 @@ function App() {
         </div>
         <div className="collection-footer"><p>Piezas hechas para acompañarte con color y personalidad.</p><a className="text-link" href="#contacto">Ver toda la colección <span aria-hidden="true">·</span></a></div>
       </section>
+
+      <Store cartTarget={cartTarget} />
 
       <section className="values" aria-label="Valores de Artesanías ALEMAR">
         <p><span>01</span> Materiales con carácter</p>
