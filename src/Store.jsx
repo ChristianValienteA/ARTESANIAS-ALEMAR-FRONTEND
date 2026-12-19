@@ -282,8 +282,7 @@ export default function Store({ cartTarget }) {
   )
 
   return (
-    <section id="tienda" aria-labelledby="tienda-title">
-      <h2 id="tienda-title">Tienda</h2>
+    <section id="tienda" aria-label="Nuestra tienda">
 
       {cartTarget && createPortal(
         <div className="header-tools">
@@ -449,7 +448,6 @@ export default function Store({ cartTarget }) {
 
       {error && <p role="alert">{error}</p>}
       {!error && products === null && <p>Cargando productos…</p>}
-      {products?.length === 0 && <p>No hay productos disponibles.</p>}
 
       {products?.map((product) => (
         <article key={product.id}>

@@ -25,7 +25,7 @@ function App() {
         </nav>
         <div className="header-actions">
           <div ref={setCartTarget} />
-          <a className="header-cta" href="#coleccion">Ver piezas</a>
+          <a className="header-cta" href="#coleccion">Ver colección</a>
         </div>
       </header>
 
@@ -36,7 +36,8 @@ function App() {
           <p className="intro">Piezas artesanales que llevan la calidez de las manos, los materiales nobles y la belleza de lo imperfecto a cada rincón de tu hogar.</p>
           <div className="hero-actions">
             <a className="button button--primary" href="#coleccion">Explorar colección</a>
-            <a className="text-link" href="#historia">Conoce ALEMAR <span aria-hidden="true">·</span></a>
+            <a className="button button--primary" href="#tienda">Nuestra tienda</a>
+            <a className="button button--primary" href="#historia">Conoce ALEMAR</a>
           </div>
         </div>
 
@@ -61,15 +62,15 @@ function App() {
         <div className="product-grid">
           <article className="product-card product-card--basket">
             <div className="product-image"><img src={accessoriesImage} alt="Manilla de chaquira con diseño multicolor" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '58% 23%' }} /></div>
-            <div className="product-info"><div><h3>Manillas</h3><p>Diseños y colores variados</p></div><button type="button" aria-label="Ver manillas">Ver pieza</button></div>
+            <div className="product-info"><div><h3>Manillas</h3><p>Diseños y colores variados</p></div><button type="button" aria-label="Ver manillas">Ver colección</button></div>
           </article>
           <article className="product-card product-card--vase">
             <div className="product-image"><img src={accessoriesImage} alt="Collar largo de chaquira en tonos cálidos" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '27% 72%' }} /></div>
-            <div className="product-info"><div><h3>Collar largo</h3><p>El largo que prefieras</p></div><button type="button" aria-label="Ver collar largo">Ver pieza</button></div>
+            <div className="product-info"><div><h3>Collar largo</h3><p>El largo que prefieras</p></div><button type="button" aria-label="Ver collar largo">Ver colección</button></div>
           </article>
           <article className="product-card product-card--bowl">
             <div className="product-image"><img src={accessoriesImage} alt="Pulsera y anillo de chaquira tejidos a mano" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '73% 75%' }} /></div>
-            <div className="product-info"><div><h3>Anillos y pulseras</h3><p>Colores a tu preferencia</p></div><button type="button" aria-label="Ver anillos y pulseras">Ver pieza</button></div>
+            <div className="product-info"><div><h3>Anillos y pulseras</h3><p>Colores a tu preferencia</p></div><button type="button" aria-label="Ver anillos y pulseras">Ver colección</button></div>
           </article>
         </div>
         <div className="collection-footer"><p>Piezas hechas para acompañarte con color y personalidad.</p><a className="text-link" href="#contacto">Ver toda la colección <span aria-hidden="true">·</span></a></div>
