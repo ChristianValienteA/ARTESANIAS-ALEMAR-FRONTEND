@@ -24,7 +24,7 @@ function formatOrderNumber(orderNumber) {
   return String(orderNumber).padStart(3, '0')
 }
 
-export default function Store({ cartTarget }) {
+export default function Store({ cartTarget, collection, onShowAll }) {
   const [products, setProducts] = useState(null)
   const [error, setError] = useState('')
   const [session, setSession] = useState(null)
@@ -270,6 +270,9 @@ export default function Store({ cartTarget }) {
     return () => controller.abort()
   }, [productsRevision])
 
+  const visibleProducts = collection
+    ? products?.filter((product) => product.category?.slug === collection.slug)
+    : products
   const cartProducts = products?.filter((product) => cart[product.id] > 0) ?? []
 
   const cartTotal = cartProducts.reduce(
@@ -282,7 +285,7 @@ export default function Store({ cartTarget }) {
   )
 
   return (
-    <section id="tienda" aria-label="Nuestra tienda">
+    <section id="tienda" tabIndex={-1} aria-label="Nuestra tienda">
 
       {cartTarget && createPortal(
         <div className="header-tools">
@@ -446,10 +449,20 @@ export default function Store({ cartTarget }) {
       )}
       </dialog>
 
+      {collection && (
+        <header className="collection-filter">
+          <h2 aria-live="polite">{collection.name}</h2>
+          <a className="text-link" href="#coleccion">Volver a colecciones</a>
+          <button className="button" type="button" onClick={onShowAll}>Ver todo</button>
+        </header>
+      )}
       {error && <p role="alert">{error}</p>}
       {!error && products === null && <p>Cargando productos…</p>}
 
-      {products?.map((product) => (
+      {collection && !error && visibleProducts?.length === 0 && (
+        <p role="status">Esta colección aún no tiene productos.</p>
+      )}
+      {visibleProducts?.map((product) => (
         <article key={product.id}>
           <h2>{product.name}</h2>
           <p>{formatPrice.format(product.price)}</p>
