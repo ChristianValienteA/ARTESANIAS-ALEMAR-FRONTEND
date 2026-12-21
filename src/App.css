@@ -435,3 +435,58 @@ main { min-height: 100svh; overflow: hidden; }
   object-fit: cover;
   object-position: center;
 }
+
+.collection .eyebrow {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.7rem;
+  font-weight: 500;
+  color: #A04B32;
+  text-transform: none;
+  letter-spacing: 0.5px;
+  text-decoration: none;
+  margin-bottom: 1.5rem;
+}
+
+.collection .eyebrow::after {
+  content: "";
+  display: block;
+  width: 200px;
+  height: 2px;
+  background-color: currentColor;
+  margin-top: 8px;
+}
+
+.collection-heading > p {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.35rem;
+  font-style: italic;
+  font-weight: 500;
+  color: #A04B32;
+  line-height: 1.6;
+  letter-spacing: 0.3px;
+}
+
+#tienda {
+  width: min(1280px, calc(100% - 40px));
+  margin-inline: auto;
+  scroll-margin-top: 2rem;
+}
+
+.collection-filter {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.collection-filter h2 {
+  margin: 0 auto 0 0;
+  font: 500 2rem var(--serif);
+}
+
+.collection-filter button {
+  border: 0;
+  cursor: pointer;
+}

@@ -3,7 +3,30 @@ import accessoriesImage from './assets/coleccion-accesorios.png'
 import Store from './Store.jsx'
 import './App.css'
 
+const collections = [
+  {
+    slug: 'manillas', name: 'Manillas', description: 'Diseños y colores variados',
+    style: 'basket', position: '58% 23%', alt: 'Manilla de chaquira con diseño multicolor',
+  },
+  {
+    slug: 'collar-largo', name: 'Collar largo', description: 'El largo que prefieras',
+    style: 'vase', position: '27% 72%', alt: 'Collar largo de chaquira en tonos cálidos',
+  },
+  {
+    slug: 'anillos-y-pulseras', name: 'Anillos y pulseras', description: 'Colores a tu preferencia',
+    style: 'bowl', position: '73% 75%', alt: 'Pulsera y anillo de chaquira tejidos a mano',
+  },
+]
+
 function App() {
+  const [collection, setCollection] = useState(null)
+  const showAll = () => setCollection(null)
+  function openCollection(item) {
+    setCollection(item)
+    const store = document.getElementById('tienda')
+    store.focus({ preventScroll: true })
+    store.scrollIntoView()
+  }
   const [menuOpen, setMenuOpen] = useState(false)
   const [cartTarget, setCartTarget] = useState(null)
   const closeMenu = () => setMenuOpen(false)
@@ -36,7 +59,7 @@ function App() {
           <p className="intro">Piezas artesanales que llevan la calidez de las manos, los materiales nobles y la belleza de lo imperfecto a cada rincón de tu hogar.</p>
           <div className="hero-actions">
             <a className="button button--primary" href="#coleccion">Explorar colección</a>
-            <a className="button button--primary" href="#tienda">Nuestra tienda</a>
+            <a className="button button--primary" href="#tienda" onClick={showAll}>Nuestra tienda</a>
             <a className="button button--primary" href="#historia">Conoce ALEMAR</a>
           </div>
         </div>
@@ -54,29 +77,30 @@ function App() {
       <section className="collection" id="coleccion" aria-labelledby="collection-title">
         <div className="collection-heading">
           <div>
-            <p className="eyebrow">Selección de piezas</p>
+            <p className="eyebrow">Nuestras creaciones</p>
             <h2 id="collection-title">La colección<br /><em>esencial.</em></h2>
           </div>
           <p>Accesorios que celebran el color, los detalles y el gesto paciente de lo hecho a mano.</p>
         </div>
         <div className="product-grid">
-          <article className="product-card product-card--basket">
-            <div className="product-image"><img src={accessoriesImage} alt="Manilla de chaquira con diseño multicolor" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '58% 23%' }} /></div>
-            <div className="product-info"><div><h3>Manillas</h3><p>Diseños y colores variados</p></div><button type="button" aria-label="Ver manillas">Ver colección</button></div>
-          </article>
-          <article className="product-card product-card--vase">
-            <div className="product-image"><img src={accessoriesImage} alt="Collar largo de chaquira en tonos cálidos" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '27% 72%' }} /></div>
-            <div className="product-info"><div><h3>Collar largo</h3><p>El largo que prefieras</p></div><button type="button" aria-label="Ver collar largo">Ver colección</button></div>
-          </article>
-          <article className="product-card product-card--bowl">
-            <div className="product-image"><img src={accessoriesImage} alt="Pulsera y anillo de chaquira tejidos a mano" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '73% 75%' }} /></div>
-            <div className="product-info"><div><h3>Anillos y pulseras</h3><p>Colores a tu preferencia</p></div><button type="button" aria-label="Ver anillos y pulseras">Ver colección</button></div>
-          </article>
+          {collections.map((item) => (
+            <article key={item.slug} className={`product-card product-card--${item.style}`}>
+              <div className="product-image">
+                <img src={accessoriesImage} alt={item.alt} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: item.position }} />
+              </div>
+              <div className="product-info">
+                <div><h3>{item.name}</h3><p>{item.description}</p></div>
+                <button type="button" aria-label={`Ver colección de ${item.name}`} onClick={() => openCollection(item)}>
+                  Ver colección
+                </button>
+              </div>
+            </article>
+          ))}
         </div>
-        <div className="collection-footer"><p>Piezas hechas para acompañarte con color y personalidad.</p><a className="text-link" href="#contacto">Ver toda la colección <span aria-hidden="true">·</span></a></div>
+        <div className="collection-footer"><p>Piezas hechas para acompañarte con color y personalidad.</p><a className="text-link" href="#tienda" onClick={showAll}>Ver toda la colección <span aria-hidden="true">·</span></a></div>
       </section>
 
-      <Store cartTarget={cartTarget} />
+      <Store cartTarget={cartTarget} collection={collection} onShowAll={showAll} />
 
       <section className="values" aria-label="Valores de Artesanías ALEMAR">
         <p><span>01</span> Materiales con carácter</p>
