@@ -176,13 +176,24 @@ export default function Store({ cartTarget, collection, onShowAll }) {
     }
   }
 
-  function addToCart(product) {
-    setCart((currentCart) => {
+  function changeQuantity(product, delta) {
+    if (submittingOrder) return
+    updateDrawerCart((currentCart) => {
       const quantity = currentCart[product.id] ?? 0
+      const next = quantity + delta
+      if (next < 0 || (delta > 0 && next > product.stock)) return currentCart
 
-      if (quantity >= product.stock) return currentCart
+      return { ...currentCart, [product.id]: next }
+    })
+  }
 
-      return { ...currentCart, [product.id]: quantity + 1 }
+  function removeFromCart(productId) {
+    if (submittingOrder) return
+
+    updateDrawerCart((currentCart) => {
+      const updatedCart = { ...currentCart }
+      delete updatedCart[productId]
+      return updatedCart
     })
   }
 
@@ -270,17 +281,32 @@ export default function Store({ cartTarget, collection, onShowAll }) {
     return () => controller.abort()
   }, [productsRevision])
 
+  const catalog = products
   const visibleProducts = collection
-    ? products?.filter((product) => product.category?.slug === collection.slug)
-    : products
-  const cartProducts = products?.filter((product) => cart[product.id] > 0) ?? []
+    ? catalog?.filter((product) => product.category?.slug === collection.slug)
+    : catalog
+  const drawerCart = cart
+  const updateDrawerCart = setCart
+  const drawerProducts = catalog?.filter(
+    (product) => cart[product.id] > 0
+  ) ?? []
+  // Los pedidos solo admiten productos del backend.
+  const cartProducts = drawerProducts
 
   const cartTotal = cartProducts.reduce(
     (total, product) => total + product.price * cart[product.id],
     0,
   )
-  const cartQuantity = cartProducts.reduce(
-    (quantity, product) => quantity + cart[product.id],
+  const drawerSubtotal = drawerProducts.reduce(
+    (total, product) =>
+      total + product.price * drawerCart[product.id],
+    0,
+  )
+
+  const drawerTotal = drawerSubtotal
+
+  const cartQuantity = drawerProducts.reduce(
+    (quantity, product) => quantity + drawerCart[product.id],
     0,
   )
 
@@ -320,11 +346,193 @@ export default function Store({ cartTarget, collection, onShowAll }) {
         ref={cartDialog}
         className="cart-drawer"
         aria-labelledby="cart-drawer-title"
+        onClick={(event) => {
+          const dialog = event.currentTarget
+
+          if (event.target !== dialog) return
+
+          const rect = dialog.getBoundingClientRect()
+
+          const outside =
+            event.clientX < rect.left ||
+            event.clientX > rect.right ||
+            event.clientY < rect.top ||
+            event.clientY > rect.bottom
+
+          if (outside) dialog.close()
+        }}
       >
-        <h2 id="cart-drawer-title">Carrito</h2>
-        <form method="dialog">
-          <button type="submit">Cerrar</button>
-        </form>
+        {/* Encabezado */}
+        <div className="cart-drawer-header">
+          <h2 id="cart-drawer-title">
+            {`Tu carrito (${cartQuantity})`}
+          </h2>
+
+          <form method="dialog">
+            <button
+              type="submit"
+              className="cart-close"
+              aria-label="Cerrar carrito"
+            >
+              ×
+            </button>
+          </form>
+        </div>
+
+        {/* Estado del carrito vacío */}
+        {drawerProducts.length === 0 && (
+          <div className="cart-empty">
+            <svg
+              className="cart-empty-icon"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M2 3h3l3 14h11l3-10H6" />
+              <circle cx="9" cy="21" r="1" />
+              <circle cx="19" cy="21" r="1" />
+            </svg>
+
+            <h3>Tu carrito está vacío</h3>
+
+            <p>
+              Encuentra creaciones artesanales que reflejen tu esencia
+            </p>
+
+            <a
+              href="#coleccion"
+              className="cart-explore"
+              onClick={() => cartDialog.current?.close()}
+            >
+              Explorar colección
+            </a>
+          </div>
+        )}
+
+        {drawerProducts.length > 0 && (
+          <div className="cart-items">
+            {drawerProducts.map((product) => (
+              <article className="cart-item" key={product.id}>
+                <div className="cart-item-image">
+                  <span>Sin imagen</span>
+                </div>
+
+                <div className="cart-item-info">
+                  <div className="cart-item-header">
+                    <h3>{product.name}</h3>
+
+                    <button
+                      type="button"
+                      className="cart-remove"
+                      aria-label={`Eliminar ${product.name}`}
+                      onClick={() => removeFromCart(product.id)}
+                      disabled={submittingOrder}
+                    >
+                      <svg
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M3 6h18" />
+                        <path d="M19 6l-1 14H6L5 6" />
+                        <path d="M9 6V3h6v3" />
+                        <path d="M10 10v6" />
+                        <path d="M14 10v6" />
+                      </svg>
+                    </button>
+                  </div>
+                  <p className="cart-item-price">
+                    {formatPrice.format(product.price)}
+                  </p>
+                  <div className="cart-item-quantity">
+                    <button
+                      type="button"
+                      aria-label={`Disminuir cantidad de ${product.name}`}
+                      disabled={submittingOrder || drawerCart[product.id] <= 0}
+                      onClick={() => changeQuantity(product, -1)}
+                    >
+                      −
+                    </button>
+                    <output aria-label={`Cantidad de ${product.name}`}>
+                      {drawerCart[product.id]}
+                    </output>
+                    <button
+                      type="button"
+                      aria-label={`Aumentar cantidad de ${product.name}`}
+                      disabled={submittingOrder || drawerCart[product.id] >= product.stock}
+                      onClick={() => changeQuantity(product, 1)}
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+        {/* Resumen del carrito */}
+
+        {drawerProducts.length > 0 && (
+          <div className="cart-summary">
+            <div className="cart-summary-row">
+              <span>Subtotal</span>
+              <span>{formatPrice.format(drawerSubtotal)}</span>
+            </div>
+
+            <div className="cart-summary-row cart-shipping">
+              <span>Envío</span>
+              <span>Por calcular</span>
+            </div>
+
+            <div className="cart-summary-total" aria-live="polite">
+              <span>Total</span>
+              <span>{formatPrice.format(drawerTotal)}</span>
+            </div>
+
+            <p className="cart-shipping-note">
+              El total aún no incluye el costo del envío.
+            </p>
+
+            <button
+              type="button"
+              className="cart-checkout"
+              disabled={cartQuantity === 0 || submittingOrder}
+              onClick={() => {
+                cartDialog.current?.close()
+
+                if (!session) {
+                  accountDialog.current?.showModal()
+                  return
+                }
+
+                document
+                  .getElementById('cart-heading')
+                  ?.scrollIntoView({ behavior: 'smooth' })
+              }}
+            >
+              Finalizar compra
+            </button>
+
+            <a
+              href="#coleccion"
+              className="cart-continue"
+              onClick={() => cartDialog.current?.close()}
+            >
+              Seguir comprando
+            </a>
+          </div>
+        )}
       </dialog>
 
       <dialog
@@ -469,12 +677,12 @@ export default function Store({ cartTarget, collection, onShowAll }) {
           <p>Unidades disponibles: {product.stock}</p>
           <button
             type="button"
-            onClick={() => addToCart(product)}
-            disabled={submittingOrder || (cart[product.id] ?? 0) >= product.stock}
+            onClick={() => changeQuantity(product, 1)}
+            disabled={submittingOrder || (drawerCart[product.id] ?? 0) >= product.stock}
           >
             Agregar al carrito
           </button>
-          {cart[product.id] > 0 && <p>En el carrito: {cart[product.id]}</p>}
+          {drawerCart[product.id] > 0 && <p>En el carrito: {drawerCart[product.id]}</p>}
         </article>
       ))}
 
