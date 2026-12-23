@@ -1,6 +1,34 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
+const CART_STORAGE_KEY = 'alemar_cart_v1'
+
+function validCartItems(cart) {
+  return Object.fromEntries(
+    Object.entries(cart).filter(
+      ([productId, quantity]) =>
+        productId.trim() !== '' &&
+        Number.isSafeInteger(quantity) &&
+        quantity > 0
+    )
+  )
+}
+
+function loadCart() {
+  try {
+    const storedCart = localStorage.getItem(CART_STORAGE_KEY)
+    if (!storedCart) return {}
+
+    const cart = JSON.parse(storedCart)
+    if (!cart || typeof cart !== 'object' || Array.isArray(cart)) return {}
+
+    return validCartItems(cart)
+  } catch (error) {
+    console.error('Error al recuperar el carrito:', error)
+    return {}
+  }
+}
+
 const formatPrice = new Intl.NumberFormat('es-CO', {
   style: 'currency',
   currency: 'COP',
@@ -37,7 +65,7 @@ export default function Store({ cartTarget, collection, onShowAll }) {
   const [orderHistory, setOrderHistory] = useState({ orders: null, nextCursor: null })
   const [ordersError, setOrdersError] = useState('')
   const [loadingOrders, setLoadingOrders] = useState(false)
-  const [cart, setCart] = useState({})
+  const [cart, setCart] = useState(loadCart)
   const [shippingAddress, setShippingAddress] = useState('')
   const [submittingOrder, setSubmittingOrder] = useState(false)
   const [checkoutMessage, setCheckoutMessage] = useState(null)
@@ -47,6 +75,14 @@ export default function Store({ cartTarget, collection, onShowAll }) {
   const cartDialog = useRef(null)
   const accountDialog = useRef(null)
   const { orders, nextCursor: nextOrderCursor } = orderHistory
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(validCartItems(cart)))
+    } catch (error) {
+      console.error('Error al guardar el carrito:', error)
+    }
+  }, [cart])
 
   async function handleLogin({ email, password }) {
     let response
